@@ -11,8 +11,10 @@ export function getProgramPageFragment(
     scope: Pick<
         RenderScope,
         | 'asyncResolvers'
+        | 'customAccountData'
         | 'customInstructionData'
         | 'erasableSyntax'
+        | 'getImportFrom'
         | 'nameApi'
         | 'renderParentInstructions'
         | 'typeManifestVisitor'
