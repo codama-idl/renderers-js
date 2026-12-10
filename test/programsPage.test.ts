@@ -510,3 +510,71 @@ test('it does not render parse function when no instructions have discriminators
     const programFile = renderMap.get('programs/splToken.ts');
     expect(programFile).not.toContain('parseSplTokenInstruction');
 });
+
+test('the program plugin imports custom account codecs from their customAccountData source', async () => {
+    // Given a program with one customAccountData account and one standard generated account.
+    const node = programNode({
+        accounts: [
+            accountNode({
+                data: structTypeNode([structFieldTypeNode({ name: 'value', type: numberTypeNode('u32') })]),
+                name: 'counter',
+            }),
+            accountNode({ name: 'config' }),
+        ],
+        name: 'myProgram',
+        publicKey: '1111',
+    });
+
+    // When we render it with customAccountData targeting the hooked module.
+    const renderMap = visit(
+        node,
+        getRenderMapVisitor({
+            customAccountData: [
+                {
+                    importAs: 'counterData',
+                    importFrom: 'hooked',
+                    name: 'counter',
+                },
+            ],
+        }),
+    );
+
+    // Then the plugin types and runtime builder reference the custom account codec and types.
+    await renderMapContains(renderMap, 'programs/myProgram.ts', [
+        'export type MyProgramPluginAccounts = {',
+        'counter: ReturnType<typeof getCounterDataCodec> & SelfFetchFunctions<CounterDataArgs, CounterData>;',
+        'config: ReturnType<typeof getConfigCodec> & SelfFetchFunctions<ConfigArgs, Config>;',
+        'counter: addSelfFetchFunctions(client, getCounterDataCodec())',
+        'config: addSelfFetchFunctions(client, getConfigCodec())',
+    ]);
+
+    // And imports resolve the custom account from hooked while keeping standard accounts in ../accounts.
+    await renderMapContainsImports(renderMap, 'programs/myProgram.ts', {
+        '../../hooked': ['getCounterDataCodec', 'type CounterData', 'type CounterDataArgs'],
+        '../accounts': ['getConfigCodec', 'type Config', 'type ConfigArgs'],
+    });
+});
+
+test('the program plugin respects customAccountData defaults and linkOverrides', async () => {
+    // Given a program with two customAccountData accounts (shorthand default + linkOverrides).
+    const node = programNode({
+        accounts: [accountNode({ name: 'alpha' }), accountNode({ name: 'beta' })],
+        name: 'myProgram',
+        publicKey: '1111',
+    });
+
+    // When we render it with shorthand customAccountData and a definedTypes linkOverride.
+    const renderMap = visit(
+        node,
+        getRenderMapVisitor({
+            customAccountData: ['alpha', { importFrom: 'hooked', name: 'beta' }],
+            linkOverrides: { definedTypes: { betaAccountData: 'external-codecs' } },
+        }),
+    );
+
+    // Then imports use the default hooked path for alpha and the linkOverride for beta.
+    await renderMapContainsImports(renderMap, 'programs/myProgram.ts', {
+        '../../hooked': ['getAlphaAccountDataCodec', 'type AlphaAccountData', 'type AlphaAccountDataArgs'],
+        'external-codecs': ['getBetaAccountDataCodec', 'type BetaAccountData', 'type BetaAccountDataArgs'],
+    });
+});
