@@ -40,8 +40,8 @@ importers:
         specifier: 2.0.0-rc.1
         version: 2.0.0-rc.1
       '@codama/nodes-from-anchor':
-        specifier: 2.0.0-rc.1
-        version: 2.0.0-rc.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)
+        specifier: 2.0.0-rc.2
+        version: 2.0.0-rc.2(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)
       '@codama/release-tools':
         specifier: github:codama-idl/release-tools#v1.3.1
         version: https://codeload.github.com/codama-idl/release-tools/tar.gz/1c42099ad47946663c997cb77a0b96db8ebacd96
@@ -192,8 +192,8 @@ packages:
     resolution: {integrity: sha512-CX1D5JXDFpwN0IMjEuL0IMY2rxJ1+oIv65XYQ/zRKVOIE5dReoo7IjEv0v7q7AAW24uNVyFTf+181bYoLo605A==}
     engines: {node: '>=22.12.0'}
 
-  '@codama/nodes-from-anchor@2.0.0-rc.1':
-    resolution: {integrity: sha512-+g6hsvAgpj0mFSGlj+0+Gpx67ijdAjwApVvOVqe3ejhAbRYXFD2qelXfBh62/6Hz2vAlh1biTwaZZDJ2elRzew==}
+  '@codama/nodes-from-anchor@2.0.0-rc.2':
+    resolution: {integrity: sha512-waKTjOjSX97zGhkAl8e4j71FnX+Xy/syoowImGbGrmtltq75SEP4Ai1k+TP7gwjyRvcf1gQFXjXxLFvSbC3rhQ==}
     engines: {node: '>=22.12.0'}
 
   '@codama/nodes@2.0.0-rc.1':
@@ -2503,7 +2503,7 @@ snapshots:
 
   '@codama/node-types@2.0.0-rc.1': {}
 
-  '@codama/nodes-from-anchor@2.0.0-rc.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)':
+  '@codama/nodes-from-anchor@2.0.0-rc.2(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)':
     dependencies:
       '@codama/errors': 2.0.0-rc.1
       '@codama/fragments': 2.0.0-rc.1
