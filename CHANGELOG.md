@@ -1,5 +1,11 @@
 # @codama/renderers-js
 
+## 3.0.0-rc.1
+
+### Patch Changes
+
+- [#374](https://github.com/codama-idl/renderers-js/pull/374) [`937249d`](https://github.com/codama-idl/renderers-js/commit/937249d90bd5bf9f92298938d22fcda4683b128f) Thanks [@lorisleiva](https://github.com/lorisleiva)! - Update the Codama dependencies.
+
 ## 3.0.0-rc.0
 
 ### Major Changes
