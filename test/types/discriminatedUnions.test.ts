@@ -70,6 +70,54 @@ test('it exports discriminated union helpers', async () => {
     ]);
 });
 
+test('it can unwrap only single-item tuple arguments while keeping the generated fields tuple', async () => {
+    const messageNode = definedTypeNode({
+        name: 'message',
+        type: enumTypeNode([
+            enumEmptyVariantTypeNode('quit'),
+            enumTupleVariantTypeNode('write', tupleTypeNode([numberTypeNode('u16')])),
+            enumTupleVariantTypeNode('point', tupleTypeNode([numberTypeNode('u16'), numberTypeNode('u16')])),
+            enumStructVariantTypeNode(
+                'move',
+                structTypeNode([structFieldTypeNode({ name: 'x', type: numberTypeNode('u16') })]),
+            ),
+        ]),
+    });
+    const renderMap = visit(messageNode, getRenderMapVisitor({ unwrapSingleItemEnumTuples: true }));
+
+    await renderMapContains(renderMap, 'types/message.ts', [
+        "| { __kind: 'Write'; fields: readonly [number] }",
+        "export function message( kind: 'Quit' ):",
+        "data: GetDiscriminatedUnionVariantContent< MessageArgs, '__kind', 'Write' >[ 'fields' ][ 0 ]",
+        "data: GetDiscriminatedUnionVariantContent< MessageArgs, '__kind', 'Point' >[ 'fields' ]",
+        "data: GetDiscriminatedUnionVariantContent< MessageArgs, '__kind', 'Move' >",
+        "if (kind === 'Write') return { __kind: kind, fields: [data] };",
+        'return Array.isArray(data) ? { __kind: kind, fields: data } : { __kind: kind, ...(data ?? {}) };',
+    ]);
+});
+
+test('it wraps an array-valued single item based on the variant, not the value shape', async () => {
+    const messageNode = definedTypeNode({
+        name: 'message',
+        type: enumTypeNode([
+            enumTupleVariantTypeNode('nested', tupleTypeNode([tupleTypeNode([numberTypeNode('u16')])])),
+        ]),
+    });
+    const renderMap = visit(
+        messageNode,
+        getRenderMapVisitor({
+            nameTransformers: { discriminatedUnionDiscriminator: () => 'type' },
+            unwrapSingleItemEnumTuples: true,
+        }),
+    );
+
+    await renderMapContains(renderMap, 'types/message.ts', [
+        "{ type: 'Nested'; fields: readonly [readonly [number]] }",
+        "data: GetDiscriminatedUnionVariantContent< MessageArgs, 'type', 'Nested' >[ 'fields' ][ 0 ]",
+        "if (kind === 'Nested') return { type: kind, fields: [data] };",
+    ]);
+});
+
 test('it exports discriminated union with custom discriminator properties', async () => {
     // When we render a discriminated union with a custom discriminator property.
     const renderMap = visit(

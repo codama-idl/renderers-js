@@ -64,6 +64,7 @@ export function getDefaultScope(): RenderScope {
             nameApi,
             nonScalarEnums,
         }),
+        unwrapSingleItemEnumTuples: false,
     };
 }
 
