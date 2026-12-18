@@ -36,6 +36,13 @@ export type GetRenderMapOptions = {
     nameTransformers?: Partial<NameTransformers>;
     nonScalarEnums?: string[];
     renderParentInstructions?: boolean;
+    /**
+     * Let generated enum helpers accept a single tuple item directly. The returned
+     * variant still stores the value in a one-item `fields` tuple.
+     *
+     * @defaultValue `false`
+     */
+    unwrapSingleItemEnumTuples?: boolean;
 };
 
 export type RenderScope = {
@@ -54,6 +61,7 @@ export type RenderScope = {
     nonScalarEnums: CamelCaseString[];
     renderParentInstructions: boolean;
     typeManifestVisitor: TypeManifestVisitor;
+    unwrapSingleItemEnumTuples: boolean;
 };
 
 /** Defines whether a generated import path targets a file or a directory. */

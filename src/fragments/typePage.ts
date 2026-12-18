@@ -6,7 +6,7 @@ import { getTypeDiscriminatedUnionHelpersFragment } from './typeDiscriminatedUni
 import { getTypeWithCodecFragment } from './typeWithCodec';
 
 export function getTypePageFragment(
-    scope: Pick<RenderScope, 'erasableSyntax' | 'nameApi' | 'typeManifestVisitor'> & {
+    scope: Pick<RenderScope, 'erasableSyntax' | 'nameApi' | 'typeManifestVisitor' | 'unwrapSingleItemEnumTuples'> & {
         node: DefinedTypeNode;
         size: number | null;
     },
