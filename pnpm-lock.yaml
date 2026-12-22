@@ -55,8 +55,8 @@ importers:
         specifier: 0.23.0
         version: 0.23.0(@solana/kit@8.6.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.1.2))(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.1.2)
       '@solana/kit-plugin-signer':
-        specifier: 0.23.0
-        version: 0.23.0(@solana/kit@8.6.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.1.2))
+        specifier: 0.24.0
+        version: 0.24.0(@solana/kit@8.6.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.1.2))
       '@types/node':
         specifier: ^26
         version: 26.6.12
@@ -1249,8 +1249,8 @@ packages:
     peerDependencies:
       '@solana/kit': ^8.6.0
 
-  '@solana/kit-plugin-signer@0.23.0':
-    resolution: {integrity: sha512-qLFDBYsbjWjwl4e569zSMkFRwWON9WH0sg5hVpCgrzu13uORLynYU9Vrt573a16y2Ic6Dcj4PKGmb7s7Ypm4Ig==}
+  '@solana/kit-plugin-signer@0.24.0':
+    resolution: {integrity: sha512-kFdmLdJvpEwkLf3o2es30628ZI73/h1NRfcH7vAQtjewIhoWw77WUqLjXaWD/NJ72FN/nkGfQhAES625z+mdeQ==}
     peerDependencies:
       '@solana/kit': ^8.6.0
 
@@ -3175,7 +3175,7 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@solana/kit-plugin-signer@0.23.0(@solana/kit@8.6.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.1.2))':
+  '@solana/kit-plugin-signer@0.24.0(@solana/kit@8.6.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.1.2))':
     dependencies:
       '@solana/kit': 8.6.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.1.2)
 
