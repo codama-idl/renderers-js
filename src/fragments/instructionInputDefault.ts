@@ -27,6 +27,7 @@ import {
     getInputResolver,
     getStringLiteral,
     hasInputDefault,
+    type InstructionResolver,
     isAsyncInput,
     isAsyncResolver,
     mergeFragments,
@@ -95,7 +96,8 @@ export function getInstructionInputDefaultFragment(
     if (resolver) {
         const resolverFunction = use(nameApi.resolverFunction(resolver.name), getImportFrom(resolver));
         const resolverAwait = useAsync && isAsyncResolver(resolver.name, asyncResolvers) ? 'await ' : '';
-        return pipe(defaultFragment(fragment`${resolverAwait}${resolverFunction}(resolverScope)`), f =>
+        const resolverScope = getResolverCallScope(input.name, resolver.dependsOn);
+        return pipe(defaultFragment(fragment`${resolverAwait}${resolverFunction}(${resolverScope})`), f =>
             addFragmentFeatures(f, ['instruction:resolverScopeVariable']),
         );
     }
@@ -275,7 +277,8 @@ export function getInstructionInputDefaultFragment(
                 );
                 const conditionalResolverAwait =
                     useAsync && isAsyncResolver(defaultValue.condition.name, asyncResolvers) ? 'await ' : '';
-                condition = `${conditionalResolverAwait}${conditionalResolverFunction}(resolverScope)`;
+                const resolverScope = getResolverCallScope(input.name, defaultValue.condition.dependsOn ?? []);
+                condition = `${conditionalResolverAwait}${conditionalResolverFunction}(${resolverScope})`;
                 condition = negatedCondition ? `!${condition}` : condition;
             } else {
                 const comparedInputName = isNode(defaultValue.condition, 'accountValueNode')
@@ -315,6 +318,13 @@ export function getInstructionInputDefaultFragment(
             const valueManifest = visit(defaultValue, typeManifestVisitor).value;
             return defaultFragment(valueManifest);
     }
+}
+
+function getResolverCallScope(inputName: string, dependsOn: InstructionResolver['dependsOn']): string {
+    const dependencies = dependsOn.map(({ kind, name }) => ({ kind, name: camelCase(name) }));
+    // A fresh scope per call preserves the shared accounts and args references,
+    // without changing the next call's metadata or narrowing legacy resolver signatures.
+    return `Object.assign({}, resolverScope, { dependsOn: ${JSON.stringify(dependencies)}, resolvedInputName: ${getStringLiteral(camelCase(inputName))} } as const)`;
 }
 
 function renderNestedInstructionDefault(
