@@ -102,7 +102,10 @@ export function getAllocateWithSeedInstructionDataDecoder(): Decoder<AllocateWit
     return getStructDecoder([
         ['discriminator', getU32Decoder()],
         ['base', getAddressDecoder()],
-        ['seed', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())],
+        [
+            'seed',
+            addDecoderSizePrefix(getUtf8Decoder({ ignoreBOM: true, removeNullCharacters: false }), getU32Decoder()),
+        ],
         ['space', getU64Decoder()],
         ['programAddress', getAddressDecoder()],
     ]);

@@ -54,7 +54,10 @@ export function getMetadataAdditionalFieldRuleEncoder(): Encoder<MetadataAdditio
 
 export function getMetadataAdditionalFieldRuleDecoder(): Decoder<MetadataAdditionalFieldRule> {
     return getStructDecoder([
-        ['field', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())],
+        [
+            'field',
+            addDecoderSizePrefix(getUtf8Decoder({ ignoreBOM: true, removeNullCharacters: false }), getU32Decoder()),
+        ],
         ['valueRestrictions', getOptionDecoder(getMetadataAdditionalFieldRestrictionDecoder())],
     ]);
 }

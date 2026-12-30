@@ -627,7 +627,16 @@ export function getTypeManifestVisitor(input: {
                 },
 
                 visitSizePrefixType(node, { self }) {
-                    return applySizePrefix(visit(node.type, self), visit(node.prefix, self));
+                    const manifest = visit(node.type, self);
+                    // A length-prefixed UTF-8 string contains its exact bytes, not padding.
+                    const childManifest =
+                        isNode(node.type, 'stringTypeNode') && node.type.encoding === 'utf8'
+                            ? typeManifest({
+                                  ...manifest,
+                                  decoder: fragment`${use('getUtf8Decoder', 'solanaCodecsStrings')}({ ignoreBOM: true, removeNullCharacters: false })`,
+                              })
+                            : manifest;
+                    return applySizePrefix(childManifest, visit(node.prefix, self));
                 },
 
                 visitSolAmountType({ number }, { self }) {

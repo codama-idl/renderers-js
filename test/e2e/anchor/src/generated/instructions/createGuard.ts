@@ -153,9 +153,18 @@ export function getCreateGuardInstructionDataEncoder(): Encoder<CreateGuardInstr
 export function getCreateGuardInstructionDataDecoder(): Decoder<CreateGuardInstructionData> {
     return getStructDecoder([
         ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
-        ['name', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())],
-        ['symbol', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())],
-        ['uri', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())],
+        [
+            'name',
+            addDecoderSizePrefix(getUtf8Decoder({ ignoreBOM: true, removeNullCharacters: false }), getU32Decoder()),
+        ],
+        [
+            'symbol',
+            addDecoderSizePrefix(getUtf8Decoder({ ignoreBOM: true, removeNullCharacters: false }), getU32Decoder()),
+        ],
+        [
+            'uri',
+            addDecoderSizePrefix(getUtf8Decoder({ ignoreBOM: true, removeNullCharacters: false }), getU32Decoder()),
+        ],
         ['cpiRule', getOptionDecoder(getCpiRuleDecoder())],
         ['transferAmountRule', getOptionDecoder(getTransferAmountRuleDecoder())],
         ['additionalFieldsRule', getArrayDecoder(getMetadataAdditionalFieldRuleDecoder())],
