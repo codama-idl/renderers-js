@@ -101,7 +101,10 @@ export function getTransferSolWithSeedInstructionDataDecoder(): Decoder<Transfer
     return getStructDecoder([
         ['discriminator', getU32Decoder()],
         ['amount', getU64Decoder()],
-        ['fromSeed', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())],
+        [
+            'fromSeed',
+            addDecoderSizePrefix(getUtf8Decoder({ ignoreBOM: true, removeNullCharacters: false }), getU32Decoder()),
+        ],
         ['fromOwner', getAddressDecoder()],
     ]);
 }

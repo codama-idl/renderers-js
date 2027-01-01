@@ -97,7 +97,10 @@ export function getAssignWithSeedInstructionDataDecoder(): Decoder<AssignWithSee
     return getStructDecoder([
         ['discriminator', getU32Decoder()],
         ['base', getAddressDecoder()],
-        ['seed', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())],
+        [
+            'seed',
+            addDecoderSizePrefix(getUtf8Decoder({ ignoreBOM: true, removeNullCharacters: false }), getU32Decoder()),
+        ],
         ['programAddress', getAddressDecoder()],
     ]);
 }

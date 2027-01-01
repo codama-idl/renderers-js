@@ -61,13 +61,33 @@ export function getMetadataAdditionalFieldRestrictionDecoder(): Decoder<Metadata
         [
             'Includes',
             getStructDecoder([
-                ['fields', getTupleDecoder([getArrayDecoder(addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder()))])],
+                [
+                    'fields',
+                    getTupleDecoder([
+                        getArrayDecoder(
+                            addDecoderSizePrefix(
+                                getUtf8Decoder({ ignoreBOM: true, removeNullCharacters: false }),
+                                getU32Decoder(),
+                            ),
+                        ),
+                    ]),
+                ],
             ]),
         ],
         [
             'Excludes',
             getStructDecoder([
-                ['fields', getTupleDecoder([getArrayDecoder(addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder()))])],
+                [
+                    'fields',
+                    getTupleDecoder([
+                        getArrayDecoder(
+                            addDecoderSizePrefix(
+                                getUtf8Decoder({ ignoreBOM: true, removeNullCharacters: false }),
+                                getU32Decoder(),
+                            ),
+                        ),
+                    ]),
+                ],
             ]),
         ],
     ]);
