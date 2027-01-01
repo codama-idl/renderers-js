@@ -1,4 +1,5 @@
 import {
+    AccountNode,
     camelCase,
     CamelCaseString,
     getAllInstructionsWithSubs,
@@ -14,6 +15,7 @@ import { getResolvedInstructionInputsVisitor, visit } from '@codama/visitors-cor
 import {
     Fragment,
     fragment,
+    getCustomDataOptions,
     getInstructionDataFields,
     hasAsyncFunction,
     InstructionDataField,
@@ -28,7 +30,13 @@ import { getRenamedArgsMap } from './instructionPage';
 export function getProgramPluginFragment(
     scope: Pick<
         RenderScope,
-        'asyncResolvers' | 'customInstructionData' | 'erasableSyntax' | 'nameApi' | 'renderParentInstructions'
+        | 'asyncResolvers'
+        | 'customAccountData'
+        | 'customInstructionData'
+        | 'erasableSyntax'
+        | 'getImportFrom'
+        | 'nameApi'
+        | 'renderParentInstructions'
     > & {
         programNode: ProgramNode;
     },
@@ -108,8 +116,22 @@ function getProgramPluginTypeFragment(
     return fragment`export type ${programPluginType} = { ${fields} }`;
 }
 
+function getAccountPluginCodecTarget(
+    account: AccountNode,
+    scope: Pick<RenderScope, 'customAccountData' | 'getImportFrom'>,
+): { importFrom: string; name: CamelCaseString } {
+    const customData = getCustomDataOptions(scope.customAccountData, account);
+    if (!customData) {
+        return { importFrom: 'generatedAccounts', name: account.name };
+    }
+    return {
+        importFrom: scope.getImportFrom(customData.linkNode),
+        name: customData.importAs,
+    };
+}
+
 function getProgramPluginAccountsTypeFragment(
-    scope: Pick<RenderScope, 'nameApi'> & { programNode: ProgramNode },
+    scope: Pick<RenderScope, 'customAccountData' | 'getImportFrom' | 'nameApi'> & { programNode: ProgramNode },
 ): Fragment | undefined {
     const { programNode, nameApi } = scope;
     if ((programNode.accounts ?? []).length === 0) return;
@@ -119,9 +141,10 @@ function getProgramPluginAccountsTypeFragment(
     const fields = mergeFragments(
         (programNode.accounts ?? []).map(account => {
             const name = nameApi.programPluginAccountKey(account.name);
-            const codecFunction = use('type ' + nameApi.codecFunction(account.name), 'generatedAccounts');
-            const fromType = use('type ' + nameApi.dataArgsType(account.name), 'generatedAccounts');
-            const toType = use('type ' + nameApi.dataType(account.name), 'generatedAccounts');
+            const target = getAccountPluginCodecTarget(account, scope);
+            const codecFunction = use('type ' + nameApi.codecFunction(target.name), target.importFrom);
+            const fromType = use('type ' + nameApi.dataArgsType(target.name), target.importFrom);
+            const toType = use('type ' + nameApi.dataType(target.name), target.importFrom);
             return fragment`${name}: ReturnType<typeof ${codecFunction}> & ${selfFetchFunctions}<${fromType}, ${toType}>;`;
         }),
         c => c.join(' '),
@@ -235,7 +258,13 @@ function getProgramPluginRequirementsTypeFragment(
 function getProgramPluginFunctionFragment(
     scope: Pick<
         RenderScope,
-        'asyncResolvers' | 'customInstructionData' | 'erasableSyntax' | 'nameApi' | 'renderParentInstructions'
+        | 'asyncResolvers'
+        | 'customAccountData'
+        | 'customInstructionData'
+        | 'erasableSyntax'
+        | 'getImportFrom'
+        | 'nameApi'
+        | 'renderParentInstructions'
     > & {
         asyncInstructions: CamelCaseString[];
         programNode: ProgramNode;
@@ -288,7 +317,7 @@ function getProgramPluginFunctionFragment(
 }
 
 function getProgramPluginAccountsObjectFragment(
-    scope: Pick<RenderScope, 'nameApi'> & { programNode: ProgramNode },
+    scope: Pick<RenderScope, 'customAccountData' | 'getImportFrom' | 'nameApi'> & { programNode: ProgramNode },
 ): Fragment | undefined {
     const { programNode, nameApi } = scope;
     if ((programNode.accounts ?? []).length === 0) return;
@@ -296,8 +325,9 @@ function getProgramPluginAccountsObjectFragment(
     const fields = mergeFragments(
         (programNode.accounts ?? []).map(account => {
             const name = nameApi.programPluginAccountKey(account.name);
+            const target = getAccountPluginCodecTarget(account, scope);
             const addSelfFetchFunctions = use('addSelfFetchFunctions', 'solanaProgramClientCore');
-            const codecFunction = use(nameApi.codecFunction(account.name), 'generatedAccounts');
+            const codecFunction = use(nameApi.codecFunction(target.name), target.importFrom);
             return fragment`${name}: ${addSelfFetchFunctions}(client, ${codecFunction}())`;
         }),
         c => c.join(', '),
