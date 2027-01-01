@@ -77,6 +77,7 @@ export function getRenderMapVisitor(
         nameApi: getNameApi({ ...DEFAULT_NAME_TRANSFORMERS, ...options.nameTransformers }),
         nonScalarEnums: (options.nonScalarEnums ?? []).map(camelCase),
         renderParentInstructions: options.renderParentInstructions ?? false,
+        unwrapSingleItemEnumTuples: options.unwrapSingleItemEnumTuples ?? false,
     };
 
     const typeManifestVisitor = getTypeManifestVisitor({ ...renderScopeWithTypeManifestVisitor, stack });
