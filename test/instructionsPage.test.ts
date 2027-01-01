@@ -5,6 +5,7 @@ import {
     arrayTypeNode,
     booleanTypeNode,
     booleanValueNode,
+    conditionalValueNode,
     constantDiscriminatorNode,
     constantPdaSeedNodeFromString,
     constantValueNode,
@@ -899,6 +900,69 @@ test('it renders constants for instruction constant discriminators', async () =>
     ]);
 });
 
+test('it gives reused resolvers the name and dependencies of the current input', async () => {
+    const node = programNode({
+        instructions: [
+            instructionNode({
+                accounts: [
+                    instructionAccountNode({ isSigner: false, isWritable: false, name: 'owner' }),
+                    instructionAccountNode({
+                        defaultValue: resolverValueNode('resolve', { dependsOn: [accountValueNode('owner')] }),
+                        isSigner: false,
+                        isWritable: false,
+                        name: 'destination_account',
+                    }),
+                ],
+                arguments: [
+                    instructionArgumentNode({ name: 'amount', type: numberTypeNode('u16') }),
+                    instructionArgumentNode({
+                        defaultValue: resolverValueNode('resolve', { dependsOn: [argumentValueNode('amount')] }),
+                        name: 'otherAmount',
+                        type: numberTypeNode('u16'),
+                    }),
+                ],
+                name: 'myInstruction',
+            }),
+        ],
+        name: 'myProgram',
+        publicKey: '1111',
+    });
+    const renderMap = visit(node, getRenderMapVisitor());
+    await renderMapContains(renderMap, 'instructions/myInstruction.ts', [
+        'const resolverScope = { programAddress, accounts, args };',
+        /resolve\(\s*Object\.assign\(\s*\{\},\s*resolverScope,\s*\{\s*dependsOn: \[\{ kind: 'accountValueNode', name: 'owner' \}\],\s*resolvedInputName: 'destinationAccount'/,
+        /resolve\(\s*Object\.assign\(\s*\{\},\s*resolverScope,\s*\{\s*dependsOn: \[\{ kind: 'argumentValueNode', name: 'amount' \}\],\s*resolvedInputName: 'otherAmount'/,
+    ]);
+});
+
+test('it supplies separately declared dependencies to async conditions and nested defaults', async () => {
+    const node = programNode({
+        instructions: [
+            instructionNode({
+                arguments: [
+                    instructionArgumentNode({ name: 'flag', type: booleanTypeNode() }),
+                    instructionArgumentNode({
+                        defaultValue: conditionalValueNode({
+                            condition: resolverValueNode('shouldResolve', { dependsOn: [argumentValueNode('flag')] }),
+                            ifTrue: resolverValueNode('getValue'),
+                        }),
+                        name: 'target',
+                        type: numberTypeNode('u16'),
+                    }),
+                ],
+                name: 'myInstruction',
+            }),
+        ],
+        name: 'myProgram',
+        publicKey: '1111',
+    });
+    const renderMap = visit(node, getRenderMapVisitor({ asyncResolvers: ['shouldResolve'] }));
+    await renderMapContains(renderMap, 'instructions/myInstruction.ts', [
+        /await shouldResolve\(\s*Object\.assign\(\s*\{\},\s*resolverScope,\s*\{\s*dependsOn: \[\{ kind: 'argumentValueNode', name: 'flag' \}\],\s*resolvedInputName: 'target'/,
+        /getValue\(\s*Object\.assign\(\s*\{\},\s*resolverScope,\s*\{\s*dependsOn: \[\],\s*resolvedInputName: 'target'/,
+    ]);
+});
+
 test('it can override the import of a resolver value node', async () => {
     // Given the following node with a resolver value node.
     const node = programNode({
@@ -931,7 +995,9 @@ test('it can override the import of a resolver value node', async () => {
     );
 
     // Then we expect the resolver to be exported.
-    await renderMapContains(renderMap, 'instructions/myInstruction.ts', ['myResolver(resolverScope)']);
+    await renderMapContains(renderMap, 'instructions/myInstruction.ts', [
+        /myResolver\(\s*Object\.assign\(\s*\{\},\s*resolverScope,\s*\{\s*dependsOn: \[\],\s*resolvedInputName: 'myAccount'/,
+    ]);
 
     // And its import path to be overridden.
     await renderMapContainsImports(renderMap, 'instructions/myInstruction.ts', {
